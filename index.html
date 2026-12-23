@@ -232,7 +232,7 @@ function demo(p){const DEF={budget:'от 2 000 000 серебра',deadline:'202
    if(p.op==='nobots'&&!db.s.drawn)db.ps=db.ps.filter(x=>!x.name.startsWith('🤖 Бот'));
    if(p.op==='draw'){if(db.ps.length<3)return{ok:false,error:'Нужно минимум 3 участника'};const o=db.ps.map(x=>x.code).sort(()=>Math.random()-.5);o.forEach((c,i)=>db.ps.find(x=>x.code===c).gives=o[(i+1)%o.length]);const ch=db.ps.map((_,i)=>i+1).sort(()=>Math.random()-.5);o.forEach((c,i)=>db.ps.find(x=>x.code===c).chest=ch[i]);db.s.drawn=true;db.s.open=false}
    if(p.op==='reset'){db.ps.forEach(x=>{x.gives='';x.sent=false;x.chest=''});db.s.drawn=false}
-   save();return{ok:true,info:info(),people:db.ps.map(x=>({code:x.code,name:x.name,wish:x.wish,sent:x.sent,hasTarget:!!x.gives,chest:x.chest||''}))}}
+   save();return{ok:true,info:info(),people:db.ps.map(x=>({code:x.code,name:x.name,wish:x.wish,sent:x.sent,hasTarget:!!x.gives,chest:x.chest||'',to:((db.ps.find(y=>y.code===x.gives)||{}).name||'')}))}}
  }return{ok:false,error:'?'}}
 
 async function api(p){
@@ -281,7 +281,7 @@ $('bOut').onclick=()=>{LS.del('santaCode');CODE='';$('meBox').hidden=true;$('cIn
 let KEY='';
 function renderAdmin(r){showInfo(r.info);$('aBox').hidden=false;$('fKey').hidden=true;$('aBudget').value=r.info.budget||'';$('aDate').value=r.info.date||'';$('aDl').value=r.info.deadline||'';$('aNote').value=r.info.note||'';$('aOpen').checked=!!r.info.open;
  $('aCount').textContent=r.people.length;const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- $('aList').innerHTML=r.people.map(p=>`<tr><td><b>${e(p.name)}</b></td><td>${e(p.wish||'—')}</td><td>${p.chest?'№'+e(p.chest):''}</td><td>${p.hasTarget?(p.sent?'✓':'—'):''}</td><td>${r.info.drawn?'':`<button class="btn sec" style="min-height:36px;padding:0 10px" data-rm="${e(p.code)}">Убрать</button>`}</td></tr>`).join('')||'<tr><td colspan="4">Пока никто не записался</td></tr>';
+ $('aList').innerHTML=r.people.map(p=>`<tr><td><b>${e(p.name)}</b></td><td>${e(p.wish||'—')}</td><td>${p.chest?'<b>№'+e(p.chest)+'</b>'+(p.to?'<div style="font-size:12px;opacity:.75;margin-top:2px">для '+e(p.to)+'</div>':''):''}</td><td>${p.hasTarget?(p.sent?'✓':'—'):''}</td><td>${r.info.drawn?'':`<button class="btn sec" style="min-height:36px;padding:0 10px" data-rm="${e(p.code)}">Убрать</button>`}</td></tr>`).join('')||'<tr><td colspan="4">Пока никто не записался</td></tr>';
  $('bDraw').disabled=r.info.drawn;$('bBots').disabled=$('bNoBots').disabled=r.info.drawn}
 async function adm(op,extra){const r=await api({action:'admin',key:KEY,op,...extra});if(!r.ok){msg($('mAdm'),r.error);if(!$('aBox').hidden)return;msg($('mAdm'),'');alertKey(r.error);return}msg($('mAdm'),op==='bots'?'Боты добавлены':op==='nobots'?'Боты удалены':op==='draw'?'Жеребьёвка проведена!':op==='reset'?'Жеребьёвка сброшена':op==='settings'?'Сохранено':'',true);renderAdmin(r)}
 const alertKey=t=>{$('aKey').setCustomValidity(t);$('aKey').reportValidity();setTimeout(()=>$('aKey').setCustomValidity(''),2000)};
